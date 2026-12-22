@@ -1,0 +1,11 @@
+# ความลับ ห้ามขึ้น GitHub
+secrets.h
+config.ini
+
+# Python / YOLO
+.venv/
+__pycache__/
+*.pt
+runs/
+
+.DS_Store

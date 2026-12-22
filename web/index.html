@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แอร์ห้องเรียน</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="login" class="login">
+  <form id="loginForm">
+    <h1>แอร์ห้องเรียน</h1>
+    <p>เชื่อมต่อกับ MQTT broker ของคุณ</p>
+    <label>ที่อยู่ broker
+      <input id="fHost" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="xxxxxxxx.ala.asia-southeast1.emqxsl.com">
+    </label>
+    <label>ชื่อผู้ใช้
+      <input id="fUser" required autocomplete="username" autocapitalize="none">
+    </label>
+    <label>รหัสผ่าน
+      <input id="fPass" type="password" required autocomplete="current-password">
+    </label>
+    <label>รหัสห้อง
+      <input id="fRoom" required pattern="[a-z0-9\-]+" title="ใช้ a-z 0-9 และ - เท่านั้น" value="room1">
+    </label>
+    <p id="loginError" class="error" role="alert"></p>
+    <button class="primary" id="loginBtn">เชื่อมต่อ</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <h1>แอร์ห้องเรียน <span id="roomName"></span></h1>
+    <ul class="links" aria-live="polite">
+      <li id="sBroker">Broker</li>
+      <li id="sDevice">ESP32</li>
+      <li id="sCamera">กล้อง</li>
+    </ul>
+    <button id="logout" class="quiet">ออก</button>
+  </header>
+
+  <main>
+    <section class="status" id="statusCard">
+      <div class="now">
+        <p class="power" id="power">–</p>
+        <p id="reason" class="reason">กำลังรอข้อมูลจาก ESP32</p>
+        <p id="ack" class="ack" role="status"></p>
+      </div>
+      <dl>
+        <div><dt>คนในห้อง</dt><dd id="people">–</dd></div>
+        <div><dt>ตอนนี้</dt><dd id="period">–</dd></div>
+        <div><dt>โหมด</dt><dd id="mode">–</dd></div>
+      </dl>
+    </section>
+
+    <section class="controls">
+      <div class="buttons">
+        <button data-act="on" class="cmd">เปิดแอร์</button>
+        <button data-act="off" class="cmd">ปิดแอร์</button>
+        <button data-act="auto" class="cmd">อัตโนมัติ</button>
+      </div>
+      <label class="inline">กดเปิด/ปิดเองแล้วให้คงไว้
+        <select id="hold">
+          <option value="period">จนจบคาบนี้</option>
+          <option value="forever">จนกว่าจะกดอัตโนมัติ (เช่น วันหยุด)</option>
+        </select>
+      </label>
+      <div class="temp">
+        <span>อุณหภูมิ</span>
+        <button class="cmd" id="tDown" aria-label="ลดอุณหภูมิ">−</button>
+        <output id="temp">–</output>
+        <button class="cmd" id="tUp" aria-label="เพิ่มอุณหภูมิ">+</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="head">
+        <h2>ตารางเรียน</h2>
+        <p id="saveState" role="status"></p>
+      </div>
+      <p class="hint">เลือกประเภท แล้วคลิกช่องในตารางเพื่อระบาย พิมพ์ชื่อวิชาในช่องได้</p>
+      <div class="brushes" id="brushes" role="radiogroup" aria-label="ประเภทคาบ"></div>
+      <div class="scroll"><table id="table"></table></div>
+      <div class="tableTools">
+        <button id="addPeriod" type="button">เพิ่มคาบ</button>
+        <button id="delPeriod" type="button">ลบคาบสุดท้าย</button>
+      </div>
+
+      <h2>เมื่อไม่ใช่คาบเรียนในห้อง</h2>
+      <label class="stack">ถ้ากล้องยังเห็นคนอยู่
+        <select id="breakRule">
+          <option value="keep">เปิดต่อจนคนออกหมด (ปิดแล้วไม่เปิดใหม่)</option>
+          <option value="on">มีคนเมื่อไรก็เปิด</option>
+          <option value="ignore">ปิดเลย ไม่ต้องดูกล้อง</option>
+        </select>
+      </label>
+      <label class="stack">ไม่เห็นคนกี่นาทีจึงถือว่าห้องว่าง
+        <input id="vacancy" type="number" min="1" max="60" value="3">
+      </label>
+
+      <p id="saveError" class="error" role="alert"></p>
+      <button id="save" class="primary">บันทึกและส่งไปที่ ESP32</button>
+    </section>
+  </main>
+</div>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

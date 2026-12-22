@@ -1,0 +1,3 @@
+ultralytics>=8.4
+paho-mqtt>=2.1
+certifi
